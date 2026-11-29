@@ -1,0 +1,17 @@
+{
+  "appTitle": "VayuPlan",
+  "todaysPlan": "Today's Plan",
+  "impact": "Impact",
+  "askAi": "Ask AI",
+  "alerts": "Alerts",
+  "profile": "Profile",
+  "offlineBanner": "Offline — showing last cached plan",
+  "bestWindow": "Best Outdoor Window",
+  "maskAdvice": "Mask Advice",
+  "schoolOutdoor": "School & Outdoor",
+  "freeActionsFirst": "Indoor Actions (Free & Low-Cost First)",
+  "notMedicalAdvice": "Informational air-quality guidance only — not medical advice.",
+  "apiStatus": "Backend API Status",
+  "exportData": "Export My Data (DPDP JSON)",
+  "deleteAccount": "Delete All My Data"
+}

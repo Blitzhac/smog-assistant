@@ -1,0 +1,10 @@
+﻿title = "Gitleaks configuration for smog-assistant"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow mock values in secrets vault unit tests"
+paths = [
+  '''services/api/tests/test_secrets_vault\.py'''
+]

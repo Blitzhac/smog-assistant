@@ -1,0 +1,41 @@
+name: CI & Security Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-lint-test-evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install engine & api dev dependencies
+        run: |
+          pip install -e packages/engine[dev]
+          pip install -e services/api[dev]
+      - name: Ruff lint
+        run: ruff check packages/engine services/api services/worker evals
+      - name: Mypy typecheck
+        run: mypy packages/engine/vayu_engine
+      - name: Pytest unit tests
+        run: |
+          pytest packages/engine/tests
+          PYTHONPATH=services/api pytest services/api/tests
+      - name: Safety & Grounding Eval Gate
+        run: PYTHONPATH=packages/engine:services/api python evals/run_evals.py
+      - name: Dependency Audit (pip-audit)
+        run: pip-audit
+
+  secrets-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

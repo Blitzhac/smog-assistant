@@ -1,0 +1,8 @@
+{
+  "records": [
+    {"station": "Anand Vihar, Delhi - DPCC", "latitude": "28.6469", "longitude": "77.3164", "pollutant_id": "PM2.5", "avg_value": "280"},
+    {"station": "Anand Vihar, Delhi - DPCC", "latitude": "28.6469", "longitude": "77.3164", "pollutant_id": "PM10", "avg_value": "390"},
+    {"station": "Mandir Marg, Delhi - DPCC", "latitude": "28.6364", "longitude": "77.2010", "pollutant_id": "PM2.5", "avg_value": "210"},
+    {"station": "Broken Station", "latitude": "28.6300", "longitude": "77.2100", "pollutant_id": "PM2.5", "avg_value": "NA"}
+  ]
+}

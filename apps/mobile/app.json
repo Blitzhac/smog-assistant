@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "VayuPlan",
+    "slug": "vayuplan-smog-assistant",
+    "scheme": "vayuplan",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "in.vayuplan.app",
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ece8f6ea-2de1-47ad-8284-e1080706cfe1"
+      }
+    }
+  }
+}
