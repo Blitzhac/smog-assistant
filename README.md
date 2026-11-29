@@ -1,43 +1,33 @@
-# VayuPlan — Smog & Air Pollution Assistant
+# VayuPlan — Air Quality & Smog Alert Assistant
 
-Delhi-first, configuration-driven air-quality mobile assistant built strictly to the roadmap tech stack:
-- **Mobile:** React Native + Expo SDK 58 (`expo-router`, TypeScript, `expo-secure-store`, `expo-notifications`, EN/HI i18n)
-- **Backend:** FastAPI (Python 3.11+, async), `pydantic-settings`, Alembic, Firebase Auth + App Check, `google-genai` SDK (no LangChain)
-- **Deterministic Engine:** Pure Python `vayu-engine` package (Indian CPCB AQI, WHO ratio, inhaled PM2.5 exposure ranges, cited commute emissions, Delhi GRAP Stages I–IV)
-- **Data & Jobs:** PostgreSQL 16 + PostGIS + pgvector + H3 Res-8 + Row-Level Security (RLS), Redis + ARQ async worker
-- **Security:** Enter-once encrypted local secrets vault (`scripts/setup_secrets.py`), field-level Fernet health-flag encryption, medical emergency bypass before LLM, CI (`ruff`, `mypy`, `pytest`, `pip-audit`, `gitleaks`, evals gate)
+**VayuPlan** is a full-stack air quality intelligence and real-time smog alert system built for **Challenge 6 of Google's H2H Prompt Wars**. It combines a **FastAPI** backend, an **ARQ + Redis** background worker, **PostgreSQL** with Row-Level Security, a **Python AQI/exposure/mitigation engine**, and an **Expo (React Native)** mobile client to turn hyperlocal air quality data into timely, personalized alerts.
 
-## Quick Start (Windows PowerShell + Docker)
+---
 
-### 1. Create Python virtual environment & run tests locally
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -e packages/engine[dev]
-pip install -e services/api[dev]
-pytest packages/engine/tests
-$env:PYTHONPATH="services/api"; pytest services/api/tests
-$env:PYTHONPATH="packages/engine;services/api"; python evals/run_evals.py
-```
+## Key Features to Showcase in Challenge 6
 
-### 2. Enter API Keys Securely ONCE (Never Leaked to Git or Terminal History)
-```powershell
-.\scripts\setup_secrets.ps1
-```
-- Masked input (`getpass`) encrypts keys with AES-128 Fernet into `~/.smog-assistant/secrets.vault.enc` (**outside** git).
-- Master key is saved in Windows Credential Manager via `keyring`.
-- Syncs read-only files to gitignored `.secrets/` for Docker `/run/secrets/` mounts.
-- You can press **Enter** to skip optional keys right now — **Open-Meteo + Deterministic Engine + Docker Postgres/Redis work with ZERO keys**.
+1. **End-to-End Smog Alert Push Pipeline**
+   * Registers Expo push tokens (`ExponentPushToken[...]`) from the Expo client and syncs them with the FastAPI backend into PostgreSQL (`households.expo_push_token`).
+   * Runs scheduled and on-demand `check_household_alerts` jobs via **ARQ** and **Redis** to evaluate household AQI thresholds against live/seeded grid data.
+   * Respects user-configured `alert_preferences` (`aqi_threshold`, `quiet_start_hour`, `quiet_end_hour`, and `alerts_enabled`), daily alert caps, and AQI change hysteresis before dispatching alerts.
+2. **Spatial AQI & Multi-Source Data Resolution**
+   * Maps locations using **H3** spatial cells (`h3_cell`) and region codes (`region_code`) with a multi-provider resolver (`cpcb.py`, `google_aq.py`, `open_meteo.py`, `nasa_firms.py`) and Delhi seed grid refresh tasks (`refresh_delhi_seed_grid`).
+3. **Exposure, Emissions & Mitigation Engine (`packages/engine`)**
+   * Modular Python engine covering AQI calculation (`aqi.py`), exposure modeling (`exposure.py`), emissions (`emissions.py`), safety rules (`safety.py`), regional rules (`regions/delhi.py`), and actionable recommendations (`recommender.py`).
+4. **AI Assistant & Action Planning (`routers/chat.py`, `routers/plan.py`, `genai/`)**
+   * Provides conversational smog guidance and daily action plans grounded in local air quality context and seeded knowledge.
+5. **Local Secrets Vault & CI Security Hardening**
+   * Includes an encrypted local secrets vault (`secrets_vault.py`, `admin_secrets.py`, and `scripts/setup_secrets.py`) with once-enter key management and automated **GitHub Actions** CI checks including **Gitleaks** secret scanning.
+6. **Multi-Screen Expo Mobile Experience (`apps/mobile`)**
+   * Includes dedicated screens for AQI overview (`index.tsx`), alerts (`alerts.tsx`), assistant chat (`chat.tsx`), impact (`impact.tsx`), and profile/preferences (`profile.tsx`), with English and Hindi localization (`en.json`, `hi.json`).
 
-### 3. Start Backend Stack (Postgres PostGIS+pgvector, Redis, FastAPI, ARQ Worker)
-```powershell
-docker compose -f infra/docker/docker-compose.yml up --build
-```
-Verify: `http://localhost:8000/healthz` and `http://localhost:8000/docs`.
+---
 
-### 4. Start Expo Mobile App (Android)
-```powershell
-cd apps/mobile
-npm install
-npx expo start --android
-```
+## System Architecture
+
+```text
+Expo Mobile App (React Native)
+  ├── Registers Expo Push Token ──▶ FastAPI API (/v1/household/...) ──▶ PostgreSQL (households, alert_preferences)
+  └── Receives Push Notification ◀── Expo Push Service ◀── ARQ Worker (check_household_alerts)
+                                                              ├── Reads AQI grid & Redis rate/hysteresis state
+                                                              └── Queries PostgreSQL households + preferences
